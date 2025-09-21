@@ -39,8 +39,11 @@ export default function Home() {
           </div>
           <Link 
             href="/leaderboard"
-            className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
+            className="inline-flex items-center px-4 py-2 bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-600 text-white font-medium rounded-lg hover:from-yellow-500 hover:via-yellow-600 hover:to-yellow-700 transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
           >
+            <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M10 2L13 8l6 .75-4.12 4.62L16 19l-6-3-6 3 1.12-5.63L1 8.75 7 8l3-6z" clipRule="evenodd" />
+            </svg>
             Leaderboard
           </Link>
         </div>
