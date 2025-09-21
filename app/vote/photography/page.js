@@ -168,11 +168,11 @@ export default function PhotographyVoting() {
       <div className="bg-white border-b border-gray-100">
         <div className="max-w-6xl mx-auto px-4 py-12 text-center">
           <div className="flex items-center justify-center mb-4">
-            <span className="text-4xl mr-3">📸</span>
-            <h1 className="text-3xl sm:text-4xl font-bold text-gray-900">Photography Competition</h1>
+            <span className="text-4xl mr-3">🌿</span>
+            <h1 className="text-3xl sm:text-4xl font-bold text-gray-900">Nature Photography Competition</h1>
           </div>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Vote for your favorite photograph. You can cast one vote in this competition.
+            Vote for your favorite nature photograph that captures the beauty of our natural world.
           </p>
         </div>
       </div>
@@ -266,6 +266,15 @@ export default function PhotographyVoting() {
           </div>
         </div>
       )}
+
+      {/* Footer */}
+      <footer className="bg-gray-50 border-t border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 py-8">
+          <div className="text-center text-gray-600">
+            <p>&copy; {new Date().getFullYear()} All rights reserved by echolens</p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

@@ -206,6 +206,15 @@ export default function StoryVoting() {
           </div>
         )}
       </div>
+
+      {/* Footer */}
+      <footer className="bg-gray-50 border-t border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 py-8">
+          <div className="text-center text-gray-600">
+            <p>&copy; {new Date().getFullYear()} All rights reserved by echolens</p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

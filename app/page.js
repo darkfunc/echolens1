@@ -49,9 +49,23 @@ export default function Home() {
       {/* Hero Section */}
       <div className="max-w-7xl mx-auto px-4 py-16 sm:py-20">
         <div className="text-center mb-16">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">
-            Creative Competition
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 relative cursor-default font-playfair">
+            <span className="bg-gradient-to-r from-emerald-400 via-teal-500 to-green-600 bg-clip-text text-transparent animate-gradient-flow hover:animate-none hover:from-green-500 hover:via-emerald-600 hover:to-teal-700 transition-all duration-300">
+              Voice Through Lens
+            </span>
           </h1>
+          
+          {/* Logo display */}
+          <div className="flex justify-center mb-8">
+            <Image
+              src="/logo.png"
+              alt="echolens Logo"
+              width={120}
+              height={120}
+              className="rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300"
+            />
+          </div>
+          
           <p className="text-lg sm:text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
             Discover and vote for outstanding stories and photographs from talented creators around the world
           </p>
@@ -77,21 +91,30 @@ export default function Home() {
         {/* Competition Cards */}
         <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
           <CompetitionCard
-            title="Story Competition"
-            description="Read and vote for compelling narratives that showcase creative writing and storytelling excellence"
+            title="ESOL Memories Competition"
+            description="Share and vote for the most memorable experiences from our ESOL classes - heartwarming moments, achievements, and unforgettable learning journeys"
             icon="📖"
             href="/vote/story"
             hasVoted={votingStatus?.hasVotedStory}
           />
           <CompetitionCard
-            title="Photography Competition"
-            description="Explore and vote for stunning photographs that capture moments, emotions, and artistic vision"
-            icon="📸"
+            title="Nature Photography Competition"
+            description="Discover and vote for stunning nature photographs that capture the beauty of our natural world - landscapes, wildlife, and environmental moments"
+            icon="🌿"
             href="/vote/photography"
             hasVoted={votingStatus?.hasVotedPhotography}
           />
         </div>
       </div>
+
+      {/* Footer */}
+      <footer className="bg-gray-50 border-t border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 py-8">
+          <div className="text-center text-gray-600">
+            <p>&copy; {new Date().getFullYear()} All rights reserved by echolens</p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
