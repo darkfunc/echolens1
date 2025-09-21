@@ -3,25 +3,28 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import Toast from '../../../components/Toast';
 
 export default function StoryVoting() {
   const [stories, setStories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [voting, setVoting] = useState(null);
-  const [error, setError] = useState('');
   const [hasVoted, setHasVoted] = useState(false);
   const [votedStoryId, setVotedStoryId] = useState(null);
+  const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
+
+  const showToast = (message, type = 'success') => {
+    setToast({ show: true, message, type });
+  };
+
+  const closeToast = () => {
+    setToast({ show: false, message: '', type: 'success' });
+  };
+  const [error, setError] = useState('');
 
   useEffect(() => {
     fetchStories();
     checkVotingStatus();
-    
-    // Set up real-time polling for vote counts
-    const pollInterval = setInterval(() => {
-      fetchStories();
-    }, 10000); // Poll every 10 seconds
-    
-    return () => clearInterval(pollInterval);
   }, []);
 
   const checkVotingStatus = async () => {
@@ -103,21 +106,21 @@ export default function StoryVoting() {
         setVotedStoryId(submissionId);
         
         if (data.alreadyVoted) {
-          alert('✅ You have already voted for this story.');
+          showToast('You have already voted for this story.', 'info');
         } else if (votedStoryId && votedStoryId !== submissionId) {
-          alert('✅ Your vote has been switched successfully! You can also vote in the Photography competition.');
+          showToast('Your vote has been switched successfully! You can also vote in the Photography competition.', 'success');
         } else {
-          alert('✅ Your vote has been recorded! You can also vote in the Photography competition.');
+          showToast('Your vote has been recorded! You can also vote in the Photography competition.', 'success');
         }
       } else {
         if (data.alreadyVoted) {
           setHasVoted(true);
           setVotedStoryId(data.votedSubmissionId);
         }
-        alert(data.error || 'Failed to vote');
+        showToast(data.error || 'Failed to vote', 'error');
       }
     } catch (err) {
-      alert('Error submitting vote');
+      showToast('Error submitting vote', 'error');
     } finally {
       setVoting(null);
     }
@@ -147,13 +150,13 @@ export default function StoryVoting() {
           </Link>
           <div className="flex items-center space-x-3">
             <Image
-              src="/logo.png"
+              src="/icon.png"
               alt="echolens Logo"
               width={24}
               height={24}
               className="rounded"
             />
-            <span className="font-semibold text-gray-900">echolens</span>
+            <span className="font-semibold text-gray-900">ECHOLENS</span>
           </div>
         </div>
       </nav>
@@ -228,6 +231,14 @@ export default function StoryVoting() {
           </div>
         </div>
       </footer>
+      
+      {/* Toast Notification */}
+      <Toast
+        message={toast.message}
+        type={toast.type}
+        isVisible={toast.show}
+        onClose={closeToast}
+      />
     </div>
   );
 }
@@ -275,10 +286,10 @@ function StoryCard({ story, onVote, isVoting, hasVoted, votedStoryId }) {
         </div>
         <button
           onClick={() => onVote(story._id)}
-          disabled={isVoting || hasVoted}
+          disabled={isVoting}
           className={`inline-flex items-center px-6 py-3 rounded-lg font-medium transition-all duration-300 ${
-            hasVoted
-              ? 'bg-gray-100 text-gray-500 cursor-not-allowed'
+            isVotedStory
+              ? 'bg-green-600 text-white hover:bg-green-700 hover:shadow-lg transform hover:-translate-y-0.5'
               : 'bg-gray-900 text-white hover:bg-gray-800 hover:shadow-lg transform hover:-translate-y-0.5'
           } disabled:opacity-50 disabled:transform-none`}
         >
@@ -287,7 +298,7 @@ function StoryCard({ story, onVote, isVoting, hasVoted, votedStoryId }) {
               <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
               Voting...
             </>
-          ) : hasVoted ? (
+          ) : isVotedStory ? (
             <>
               <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />

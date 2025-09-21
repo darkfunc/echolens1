@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import Toast from '../../../components/Toast';
 
 export default function PhotographyVoting() {
   const [photos, setPhotos] = useState([]);
@@ -12,6 +13,15 @@ export default function PhotographyVoting() {
   const [hasVoted, setHasVoted] = useState(false);
   const [votedPhotoId, setVotedPhotoId] = useState(null);
   const [selectedPhoto, setSelectedPhoto] = useState(null); // For modal
+  const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
+
+  const showToast = (message, type = 'success') => {
+    setToast({ show: true, message, type });
+  };
+
+  const closeToast = () => {
+    setToast({ show: false, message: '', type: 'success' });
+  };
 
   useEffect(() => {
     fetchPhotos();
@@ -122,21 +132,21 @@ export default function PhotographyVoting() {
         setVotedPhotoId(submissionId);
         
         if (data.alreadyVoted) {
-          alert('✅ You have already voted for this photo.');
+          showToast('You have already voted for this photo.', 'info');
         } else if (votedPhotoId && votedPhotoId !== submissionId) {
-          alert('✅ Your vote has been switched successfully! You can also vote in the Story competition.');
+          showToast('Your vote has been switched successfully! You can also vote in the Story competition.', 'success');
         } else {
-          alert('✅ Your vote has been recorded! You can also vote in the Story competition.');
+          showToast('Your vote has been recorded! You can also vote in the Story competition.', 'success');
         }
       } else {
         if (data.alreadyVoted) {
           setHasVoted(true);
           setVotedPhotoId(data.votedSubmissionId);
         }
-        alert(data.error || 'Failed to vote');
+        showToast(data.error || 'Failed to vote', 'error');
       }
     } catch (err) {
-      alert('Error submitting vote');
+      showToast('Error submitting vote', 'error');
     } finally {
       setVoting(null);
     }
@@ -166,13 +176,13 @@ export default function PhotographyVoting() {
           </Link>
           <div className="flex items-center space-x-3">
             <Image
-              src="/logo.png"
+              src="/icon.png"
               alt="echolens Logo"
               width={24}
               height={24}
               className="rounded"
             />
-            <span className="font-semibold text-gray-900">echolens</span>
+            <span className="font-semibold text-gray-900">ECHOLENS</span>
           </div>
         </div>
       </nav>
@@ -288,6 +298,14 @@ export default function PhotographyVoting() {
           </div>
         </div>
       </footer>
+
+      {/* Toast Notification */}
+      <Toast
+        message={toast.message}
+        type={toast.type}
+        isVisible={toast.show}
+        onClose={closeToast}
+      />
     </div>
   );
 }
@@ -362,12 +380,12 @@ function PhotoCard({ photo, onVote, onImageClick, isVoting, hasVoted, votedPhoto
               year: 'numeric' 
             })}
           </div>
-          <button
+                    <button
             onClick={() => onVote(photo._id)}
-            disabled={isVoting || hasVoted}
+            disabled={isVoting}
             className={`inline-flex items-center px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm ${
-              hasVoted
-                ? 'bg-gray-100 text-gray-500 cursor-not-allowed'
+              isVotedPhoto
+                ? 'bg-green-100 text-green-800 cursor-default'
                 : 'bg-gray-900 text-white hover:bg-gray-800 hover:shadow-lg transform hover:-translate-y-0.5'
             } disabled:opacity-50 disabled:transform-none`}
           >
@@ -376,7 +394,7 @@ function PhotoCard({ photo, onVote, onImageClick, isVoting, hasVoted, votedPhoto
                 <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white mr-2"></div>
                 Voting
               </>
-            ) : hasVoted ? (
+            ) : isVotedPhoto ? (
               <>
                 <svg className="w-3 h-3 mr-2" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />

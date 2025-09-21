@@ -29,13 +29,13 @@ export default function Home() {
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <Image
-              src="/logo.png"
+              src="/icon.png"
               alt="echolens Logo"
               width={32}
               height={32}
               className="rounded"
             />
-            <span className="text-xl font-semibold text-gray-900">echolens</span>
+            <span className="text-xl font-semibold text-gray-900">ECHOLENS</span>
           </div>
           <Link 
             href="/leaderboard"
@@ -49,14 +49,14 @@ export default function Home() {
       {/* Hero Section */}
       <div className="max-w-7xl mx-auto px-4 py-16 sm:py-20">
         <div className="text-center mb-16">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 relative cursor-default font-playfair">
+          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold mb-8 relative cursor-default font-playfair">
             <span className="bg-gradient-to-r from-emerald-400 via-teal-500 to-green-600 bg-clip-text text-transparent animate-gradient-flow hover:animate-none hover:from-green-500 hover:via-emerald-600 hover:to-teal-700 transition-all duration-300">
               Voice Through Lens
             </span>
           </h1>
           
           {/* Logo display */}
-          <div className="flex justify-center mb-8">
+          <div className="flex justify-center mb-10">
             <Image
               src="/logo.png"
               alt="echolens Logo"
@@ -66,9 +66,12 @@ export default function Home() {
             />
           </div>
           
-          <p className="text-lg sm:text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-            Discover and vote for outstanding stories and photographs from talented creators around the world
-          </p>
+          {/* Inspirational Quote */}
+          <div className="mb-10 px-4">
+            <p className="text-xl sm:text-2xl lg:text-3xl font-playfair font-medium text-gray-900 leading-relaxed italic relative">
+              <span className="text-3xl sm:text-4xl lg:text-5xl align-top">"</span>Where every story and image gets an equal chance to shine<span className="text-3xl sm:text-4xl lg:text-5xl align-bottom">"</span>
+            </p>
+          </div>
         </div>
 
         {/* Voting Status */}

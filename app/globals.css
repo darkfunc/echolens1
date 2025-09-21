@@ -39,6 +39,18 @@ body {
   }
 }
 
+/* Toast slide-in animation */
+@keyframes slide-in-right {
+  0% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
 .animate-gradient-flow {
   background: linear-gradient(45deg, #10b981, #14b8a6, #059669, #0d9488, #047857, #065f46, #10b981);
   background-size: 300% 300%;
@@ -46,4 +58,8 @@ body {
   background-clip: text;
   -webkit-text-fill-color: transparent;
   animation: gradient-flow 3s ease-in-out infinite;
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right 0.3s ease-out forwards;
 }
