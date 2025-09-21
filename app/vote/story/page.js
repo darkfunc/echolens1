@@ -41,6 +41,15 @@ export default function StoryVoting() {
     fetchStories();
   }, []);
 
+  const shuffleArray = (array) => {
+    const shuffled = [...array];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  };
+
   const fetchStories = async () => {
     try {
       const response = await fetch('/api/submissions/story');
@@ -49,8 +58,12 @@ export default function StoryVoting() {
         console.log('Stories data:', data); // Debug log
         // Ensure all stories have valid _id
         const validStories = data.filter(story => story._id);
-        console.log('Valid stories count:', validStories.length); // Debug log
-        setStories(validStories);
+        
+        // Shuffle the stories array to ensure fair display order using Fisher-Yates algorithm
+        const shuffledStories = shuffleArray(validStories);
+        
+        console.log('Valid stories count:', shuffledStories.length); // Debug log
+        setStories(shuffledStories);
       } else {
         setError('Failed to fetch stories');
       }

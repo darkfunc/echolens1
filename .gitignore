@@ -41,4 +41,6 @@ yarn-error.log*
 next-env.d.ts
 
 /scripts
-*.md
+
+ADMIN_GUIDE.md
+README.md
