@@ -1,0 +1,128 @@
+'use client';
+
+import Link from "next/link";
+import Image from "next/image";
+import { useEffect, useState } from "react";
+
+export default function Home() {
+  const [votingStatus, setVotingStatus] = useState(null);
+
+  useEffect(() => {
+    checkVotingStatus();
+  }, []);
+
+  const checkVotingStatus = async () => {
+    try {
+      const response = await fetch('/api/vote');
+      if (response.ok) {
+        const data = await response.json();
+        setVotingStatus(data);
+      }
+    } catch (err) {
+      console.error('Error checking voting status:', err);
+    }
+  };
+  return (
+    <div className="min-h-screen bg-white">
+      {/* Navigation Bar */}
+      <nav className="bg-white border-b border-gray-100 px-4 py-4">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <div className="flex items-center space-x-3">
+            <Image
+              src="/logo.png"
+              alt="echolens Logo"
+              width={32}
+              height={32}
+              className="rounded"
+            />
+            <span className="text-xl font-semibold text-gray-900">echolens</span>
+          </div>
+          <Link 
+            href="/leaderboard"
+            className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
+          >
+            Leaderboard
+          </Link>
+        </div>
+      </nav>
+
+      {/* Hero Section */}
+      <div className="max-w-7xl mx-auto px-4 py-16 sm:py-20">
+        <div className="text-center mb-16">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">
+            Creative Competition
+          </h1>
+          <p className="text-lg sm:text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+            Discover and vote for outstanding stories and photographs from talented creators around the world
+          </p>
+        </div>
+
+        {/* Voting Status */}
+        {votingStatus && (votingStatus.hasVotedStory || votingStatus.hasVotedPhotography) && (
+          <div className="bg-gray-50 rounded-xl p-6 mb-12 max-w-2xl mx-auto">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4 text-center">Your voting progress</h3>
+            <div className="flex justify-center space-x-8">
+              <div className="flex items-center space-x-2">
+                <div className={`w-3 h-3 rounded-full ${votingStatus.hasVotedStory ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                <span className="text-sm text-gray-600">Story vote</span>
+              </div>
+              <div className="flex items-center space-x-2">
+                <div className={`w-3 h-3 rounded-full ${votingStatus.hasVotedPhotography ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                <span className="text-sm text-gray-600">Photo vote</span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Competition Cards */}
+        <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+          <CompetitionCard
+            title="Story Competition"
+            description="Read and vote for compelling narratives that showcase creative writing and storytelling excellence"
+            icon="📖"
+            href="/vote/story"
+            hasVoted={votingStatus?.hasVotedStory}
+          />
+          <CompetitionCard
+            title="Photography Competition"
+            description="Explore and vote for stunning photographs that capture moments, emotions, and artistic vision"
+            icon="📸"
+            href="/vote/photography"
+            hasVoted={votingStatus?.hasVotedPhotography}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CompetitionCard({ title, description, icon, href, hasVoted }) {
+  return (
+    <Link href={href}>
+      <div className="group relative bg-white border border-gray-200 rounded-2xl p-8 hover:shadow-xl hover:border-gray-300 transition-all duration-300 cursor-pointer">
+        {hasVoted && (
+          <div className="absolute top-4 right-4 bg-green-500 text-white rounded-full w-6 h-6 flex items-center justify-center">
+            <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+            </svg>
+          </div>
+        )}
+        
+        <div className="text-center">
+          <div className="text-5xl mb-6 group-hover:scale-110 transition-transform duration-300">
+            {icon}
+          </div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-4">{title}</h2>
+          <p className="text-gray-600 leading-relaxed mb-6">{description}</p>
+          
+          <div className="inline-flex items-center text-sm font-medium text-gray-900 group-hover:text-blue-600 transition-colors">
+            {hasVoted ? 'View results' : 'Start voting'}
+            <svg className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </Link>
+  );
+}
