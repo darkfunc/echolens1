@@ -26,13 +26,6 @@ export default function PhotographyVoting() {
   useEffect(() => {
     fetchPhotos();
     checkVotingStatus();
-    
-    // Set up real-time polling for vote counts
-    const pollInterval = setInterval(() => {
-      fetchPhotos();
-    }, 10000); // Poll every 10 seconds
-    
-    return () => clearInterval(pollInterval);
   }, []);
 
   // Handle escape key to close modal
@@ -117,26 +110,31 @@ export default function PhotographyVoting() {
       const data = await response.json();
       
       if (response.ok) {
-        // Handle vote switching - decrease old vote, increase new vote
-        setPhotos(photos.map(photo => {
-          if (photo._id === submissionId) {
-            return { ...photo, voteCount: photo.voteCount + 1 };
-          } else if (photo._id === votedPhotoId && !data.alreadyVoted) {
-            // If switching from another photo, decrease its count
-            return { ...photo, voteCount: Math.max(0, photo.voteCount - 1) };
-          }
-          return photo;
-        }));
-        
-        setHasVoted(true);
-        setVotedPhotoId(submissionId);
-        
         if (data.alreadyVoted) {
+          // Already voted for this photo, just show message
           showToast('You have already voted for this photo.', 'info');
-        } else if (votedPhotoId && votedPhotoId !== submissionId) {
-          showToast('Your vote has been switched successfully! You can also vote in the Story competition.', 'success');
+          setHasVoted(true);
+          setVotedPhotoId(submissionId);
         } else {
-          showToast('Your vote has been recorded! You can also vote in the Story competition.', 'success');
+          // Vote was successful, update counts
+          setPhotos(photos.map(photo => {
+            if (photo._id === submissionId) {
+              return { ...photo, voteCount: photo.voteCount + 1 };
+            } else if (photo._id === votedPhotoId) {
+              // If switching from another photo, decrease its count
+              return { ...photo, voteCount: Math.max(0, photo.voteCount - 1) };
+            }
+            return photo;
+          }));
+          
+          setHasVoted(true);
+          setVotedPhotoId(submissionId);
+          
+          if (votedPhotoId && votedPhotoId !== submissionId) {
+            showToast('Your vote has been switched successfully! You can also vote in the Story competition.', 'success');
+          } else {
+            showToast('Your vote has been recorded! You can also vote in the Story competition.', 'success');
+          }
         }
       } else {
         if (data.alreadyVoted) {
@@ -315,7 +313,7 @@ function PhotoCard({ photo, onVote, onImageClick, isVoting, hasVoted, votedPhoto
   const isVotedPhoto = votedPhotoId === photo._id;
 
   return (
-    <div className={`bg-white rounded-2xl border ${isVotedPhoto ? 'border-green-200 ring-2 ring-green-100' : 'border-gray-200'} overflow-hidden hover:shadow-xl transition-all duration-300 group`}>
+    <div className={`bg-white rounded-2xl border ${isVotedPhoto ? 'border-green-200 ring-2 ring-green-100' : 'border-gray-200'} overflow-hidden hover:shadow-xl transition-all duration-300 group flex flex-col h-full`}>
       <div className="relative aspect-[4/3] cursor-pointer group/image" onClick={() => onImageClick(photo)}>
         {!imageError ? (
           <>
@@ -359,20 +357,15 @@ function PhotoCard({ photo, onVote, onImageClick, isVoting, hasVoted, votedPhoto
         )}
       </div>
 
-      <div className="p-6">
-        <div className="mb-4">
+      <div className="p-6 flex flex-col flex-grow">
+        <div className="mb-4 flex-grow">
           <h3 className="text-lg font-bold text-gray-900 mb-1">{photo.title}</h3>
           <div className="flex items-center justify-between">
             <p className="text-gray-600 font-medium">by <span className="font-bold">{photo.ownerName}</span>, {photo.age}</p>
-            {isVotedPhoto && (
-              <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                Your vote
-              </span>
-            )}
           </div>
         </div>
 
-        <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+        <div className="flex items-center justify-between pt-4 border-t border-gray-100 mt-auto">
           <div className="text-xs text-gray-500">
             {new Date(photo.createdAt).toLocaleDateString('en-US', { 
               month: 'short', 
@@ -380,9 +373,9 @@ function PhotoCard({ photo, onVote, onImageClick, isVoting, hasVoted, votedPhoto
               year: 'numeric' 
             })}
           </div>
-                    <button
+          <button
             onClick={() => onVote(photo._id)}
-            disabled={isVoting}
+            disabled={isVoting || isVotedPhoto}
             className={`inline-flex items-center px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm ${
               isVotedPhoto
                 ? 'bg-green-100 text-green-800 cursor-default'
@@ -392,7 +385,7 @@ function PhotoCard({ photo, onVote, onImageClick, isVoting, hasVoted, votedPhoto
             {isVoting ? (
               <>
                 <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white mr-2"></div>
-                Voting
+                Voting...
               </>
             ) : isVotedPhoto ? (
               <>
@@ -406,7 +399,7 @@ function PhotoCard({ photo, onVote, onImageClick, isVoting, hasVoted, votedPhoto
                 <svg className="w-3 h-3 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                 </svg>
-                Vote
+                Vote for this photo
               </>
             )}
           </button>

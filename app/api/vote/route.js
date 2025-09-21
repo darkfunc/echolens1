@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { headers, cookies } from 'next/headers';
+import { ObjectId } from 'mongodb';
 import dbConnect from '../../../lib/mongodb';
 import { Submission, Vote } from '../../../models';
 
@@ -20,6 +21,15 @@ export async function POST(request) {
     if (!submissionId) {
       return NextResponse.json(
         { error: 'Submission ID is required' },
+        { status: 400 }
+      );
+    }
+
+    // Validate ObjectId format
+    if (!ObjectId.isValid(submissionId)) {
+      console.error('Invalid ObjectId format:', submissionId);
+      return NextResponse.json(
+        { error: 'Invalid submission ID format' },
         { status: 400 }
       );
     }
@@ -128,6 +138,14 @@ export async function POST(request) {
 
   } catch (error) {
     console.error('Error recording vote:', error);
+    
+    // Handle MongoDB CastError specifically
+    if (error.name === 'CastError') {
+      return NextResponse.json(
+        { error: 'Invalid submission ID format' },
+        { status: 400 }
+      );
+    }
     
     return NextResponse.json(
       { error: 'Failed to record vote' },

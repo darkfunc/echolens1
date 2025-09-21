@@ -59,6 +59,7 @@ export default function StoryVoting() {
       if (response.ok) {
         const data = await response.json();
         console.log('Stories data:', data); // Debug log
+        console.log('First story ID example:', data[0]?._id, 'Type:', typeof data[0]?._id); // Debug log
         // Ensure all stories have valid _id
         const validStories = data.filter(story => story._id);
         
@@ -79,6 +80,8 @@ export default function StoryVoting() {
 
   const handleVote = async (submissionId) => {
     setVoting(submissionId);
+    console.log('Attempting to vote for:', submissionId, 'Current voted ID:', votedStoryId);
+    console.log('SubmissionId type:', typeof submissionId, 'Length:', submissionId?.length);
     try {
       const response = await fetch('/api/vote', {
         method: 'POST',
@@ -88,38 +91,58 @@ export default function StoryVoting() {
         body: JSON.stringify({ submissionId }),
       });
 
-      const data = await response.json();
+      let data;
+      const responseText = await response.text();
+      
+      try {
+        data = JSON.parse(responseText);
+      } catch (jsonError) {
+        console.error('Failed to parse JSON response:', jsonError);
+        console.error('Response text:', responseText);
+        console.error('Response status:', response.status);
+        showToast(`Server error (${response.status})`, 'error');
+        return;
+      }
+      
+      console.log('Vote response:', { status: response.status, ok: response.ok, data });
       
       if (response.ok) {
-        // Handle vote switching - decrease old vote, increase new vote
-        setStories(stories.map(story => {
-          if (story._id === submissionId) {
-            return { ...story, voteCount: story.voteCount + 1 };
-          } else if (story._id === votedStoryId && !data.alreadyVoted) {
-            // If switching from another story, decrease its count
-            return { ...story, voteCount: Math.max(0, story.voteCount - 1) };
-          }
-          return story;
-        }));
-        
-        setHasVoted(true);
-        setVotedStoryId(submissionId);
-        
         if (data.alreadyVoted) {
+          // Already voted for this story, just show message
           showToast('You have already voted for this story.', 'info');
-        } else if (votedStoryId && votedStoryId !== submissionId) {
-          showToast('Your vote has been switched successfully! You can also vote in the Photography competition.', 'success');
+          setHasVoted(true);
+          setVotedStoryId(submissionId);
         } else {
-          showToast('Your vote has been recorded! You can also vote in the Photography competition.', 'success');
+          // Vote was successful, update counts
+          setStories(stories.map(story => {
+            if (story._id === submissionId) {
+              return { ...story, voteCount: story.voteCount + 1 };
+            } else if (story._id === votedStoryId) {
+              // If switching from another story, decrease its count
+              return { ...story, voteCount: Math.max(0, story.voteCount - 1) };
+            }
+            return story;
+          }));
+          
+          setHasVoted(true);
+          setVotedStoryId(submissionId);
+          
+          if (votedStoryId && votedStoryId !== submissionId) {
+            showToast('Your vote has been switched successfully! You can also vote in the Photography competition.', 'success');
+          } else {
+            showToast('Your vote has been recorded! You can also vote in the Photography competition.', 'success');
+          }
         }
       } else {
         if (data.alreadyVoted) {
           setHasVoted(true);
           setVotedStoryId(data.votedSubmissionId);
         }
-        showToast(data.error || 'Failed to vote', 'error');
+        console.error('Vote failed:', data);
+        showToast(data.error || `Failed to vote (${response.status})`, 'error');
       }
     } catch (err) {
+      console.error('Vote error:', err);
       showToast('Error submitting vote', 'error');
     } finally {
       setVoting(null);
@@ -166,7 +189,7 @@ export default function StoryVoting() {
         <div className="max-w-4xl mx-auto px-4 py-12 text-center">
           <div className="flex items-center justify-center mb-4">
             <span className="text-4xl mr-3">📖</span>
-            <h1 className="text-3xl sm:text-4xl font-bold text-gray-900">The best moments in ESOL</h1>
+            <h1 className="text-3xl sm:text-4xl font-bold text-gray-900">The Best Moments In ESOL</h1>
           </div>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto">
             Vote for your favorite story. You can cast one vote in this competition.
@@ -286,7 +309,7 @@ function StoryCard({ story, onVote, isVoting, hasVoted, votedStoryId }) {
         </div>
         <button
           onClick={() => onVote(story._id)}
-          disabled={isVoting}
+          disabled={isVoting || isVotedStory}
           className={`inline-flex items-center px-6 py-3 rounded-lg font-medium transition-all duration-300 ${
             isVotedStory
               ? 'bg-green-600 text-white hover:bg-green-700 hover:shadow-lg transform hover:-translate-y-0.5'
