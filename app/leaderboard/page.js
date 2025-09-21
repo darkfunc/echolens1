@@ -96,7 +96,7 @@ export default function Leaderboard() {
                 </svg>
               </div>
               <h2 className="text-3xl font-bold text-gray-900 mb-2">Story Competition</h2>
-              <p className="text-gray-600">Most voted stories</p>
+              <p className="text-gray-600">Most voted students' experiences</p>
             </div>
             
             {topStories.length === 0 ? (

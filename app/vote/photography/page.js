@@ -11,6 +11,7 @@ export default function PhotographyVoting() {
   const [error, setError] = useState('');
   const [hasVoted, setHasVoted] = useState(false);
   const [votedPhotoId, setVotedPhotoId] = useState(null);
+  const [selectedPhoto, setSelectedPhoto] = useState(null); // For modal
 
   useEffect(() => {
     fetchPhotos();
@@ -23,6 +24,28 @@ export default function PhotographyVoting() {
     
     return () => clearInterval(pollInterval);
   }, []);
+
+  // Handle escape key to close modal
+  useEffect(() => {
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') {
+        setSelectedPhoto(null);
+      }
+    };
+
+    if (selectedPhoto) {
+      document.addEventListener('keydown', handleEscape);
+      // Prevent body scrolling when modal is open
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+
+    return () => {
+      document.removeEventListener('keydown', handleEscape);
+      document.body.style.overflow = 'unset';
+    };
+  }, [selectedPhoto]);
 
   const checkVotingStatus = async () => {
     try {
@@ -203,6 +226,7 @@ export default function PhotographyVoting() {
                 key={photo._id}
                 photo={photo}
                 onVote={handleVote}
+                onImageClick={setSelectedPhoto}
                 isVoting={voting === photo._id}
                 hasVoted={hasVoted}
                 votedPhotoId={votedPhotoId}
@@ -211,25 +235,66 @@ export default function PhotographyVoting() {
           </div>
         )}
       </div>
+
+      {/* Photo Modal */}
+      {selectedPhoto && (
+        <div 
+          className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 p-4"
+          onClick={() => setSelectedPhoto(null)}
+        >
+          {/* Close button - top right corner */}
+          <button
+            onClick={() => setSelectedPhoto(null)}
+            className="absolute top-6 right-6 bg-black bg-opacity-50 hover:bg-opacity-70 text-white rounded-full p-3 transition-all duration-300 z-20 backdrop-blur-sm"
+            title="Close (Esc)"
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+
+          {/* Photo container - responsive and full size */}
+          <div className="relative max-w-[95vw] max-h-[95vh] w-auto h-auto" onClick={(e) => e.stopPropagation()}>
+            <Image
+              src={selectedPhoto.imageUrl}
+              alt={selectedPhoto.title}
+              width={1200}
+              height={800}
+              className="max-w-full max-h-[95vh] w-auto h-auto object-contain rounded-lg shadow-2xl"
+              priority
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
-function PhotoCard({ photo, onVote, isVoting, hasVoted, votedPhotoId }) {
+function PhotoCard({ photo, onVote, onImageClick, isVoting, hasVoted, votedPhotoId }) {
   const [imageError, setImageError] = useState(false);
   const isVotedPhoto = votedPhotoId === photo._id;
 
   return (
     <div className={`bg-white rounded-2xl border ${isVotedPhoto ? 'border-green-200 ring-2 ring-green-100' : 'border-gray-200'} overflow-hidden hover:shadow-xl transition-all duration-300 group`}>
-      <div className="relative aspect-[4/3]">
+      <div className="relative aspect-[4/3] cursor-pointer group/image" onClick={() => onImageClick(photo)}>
         {!imageError ? (
-          <Image
-            src={photo.imageUrl}
-            alt={photo.title}
-            fill
-            className="object-cover group-hover:scale-105 transition-transform duration-500"
-            onError={() => setImageError(true)}
-          />
+          <>
+            <Image
+              src={photo.imageUrl}
+              alt={photo.title}
+              fill
+              className="object-cover group-hover:scale-105 transition-transform duration-500"
+              onError={() => setImageError(true)}
+            />
+            {/* Hover overlay - only show on hover */}
+            <div className="absolute inset-0 bg-black opacity-0 group-hover/image:opacity-20 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
+              <div className="bg-white rounded-full p-2 opacity-0 group-hover/image:opacity-100 transform scale-75 group-hover/image:scale-100 transition-all duration-300 shadow-lg pointer-events-none">
+                <svg className="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+                </svg>
+              </div>
+            </div>
+          </>
         ) : (
           <div className="w-full h-full bg-gray-100 flex items-center justify-center">
             <div className="text-gray-400 text-center">
